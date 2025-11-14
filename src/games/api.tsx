@@ -1,5 +1,5 @@
 import BN from "bn.js";
-import { AccountSlice } from "zkwasm-minirollup-browser";
+import { L2AccountInfo, L1AccountInfo } from "zkwasm-minirollup-browser";
 import { DanceType } from "./components/Gameplay";
 import { createWithdrawCommand, createCommand } from "zkwasm-minirollup-rpc";
 import { createAsyncThunk } from '@reduxjs/toolkit';
@@ -69,17 +69,17 @@ export const queryStake = createAsyncThunk(
 );
 
 export function getCreatePlayerTransactionParameter(
-  l2account: AccountSlice.L2AccountInfo,
+  l2account: L2AccountInfo,
   nonce: bigint
 ) {
   return {
-    cmd: createCommand(CREATE_PLAYER, nonce, [0n, 0n, 0n]),
+    cmd: createCommand(nonce, CREATE_PLAYER, [0n, 0n, 0n]),
     prikey: l2account.getPrivateKey(),
   };
 }
 
 export function getDanceTransactionParameter(
-  l2account: AccountSlice.L2AccountInfo,
+  l2account: L2AccountInfo,
   danceType: DanceType,
   memeId: number,
   nonce: bigint
@@ -103,7 +103,7 @@ export function getDanceTransactionParameter(
 }
 
 export function getLotteryransactionParameter(
-  l2account: AccountSlice.L2AccountInfo,
+  l2account: L2AccountInfo,
   nonce: bigint
 ) {
   return {
@@ -113,8 +113,8 @@ export function getLotteryransactionParameter(
 }
 
 export function getWithdrawTransactionParameter(
-  l1account: AccountSlice.L1AccountInfo,
-  l2account: AccountSlice.L2AccountInfo,
+  l1account: L1AccountInfo,
+  l2account: L2AccountInfo,
   amount: bigint,
   nonce: bigint
 ) {
@@ -127,7 +127,7 @@ export function getWithdrawTransactionParameter(
 }
 
 export function getStakeTransactionParameter(
-  l2account: AccountSlice.L2AccountInfo,
+  l2account: L2AccountInfo,
   memeId: number,
   amount: number,
   nonce: bigint
@@ -139,8 +139,8 @@ export function getStakeTransactionParameter(
 }
 
 export function getWithdrawLotteryTransactionParameter(
-  l1account: AccountSlice.L1AccountInfo,
-  l2account: AccountSlice.L2AccountInfo,
+  l1account: L1AccountInfo,
+  l2account: L2AccountInfo,
   amount: bigint,
   nonce: bigint
 ) {

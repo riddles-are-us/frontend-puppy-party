@@ -15,7 +15,6 @@ import {
     queryStake
 } from "../games/api";
 
-
 interface MemeDatasState {
   seasonData: SeasonData;
   memeDataMap: { [key: number]: MemeData };
@@ -67,46 +66,26 @@ export const memeDatasSlice = createSlice({
       );
     },
     fillCurrentMemeIds: (state, action) => {
-      const availableMemeIds = state.seasonData.memes
-        .filter((memeData) => !state.currentMemeIds.includes(memeData.id))
-        .map((memeData) => memeData.id);
-      availableMemeIds.sort(() => Math.random() - 0.5);
-      const currentNotEmptyMemeIds = state.currentMemeIds.filter(
-        (id) => id !== 0
-      );
-      state.currentMemeIds = currentNotEmptyMemeIds.concat(
-        availableMemeIds.slice(0, 12 - currentNotEmptyMemeIds.length)
-      );
+      // 默认选择所有可用的memes (保留HEAD的修复)
+      const allMemeIds = state.seasonData.memes.map((memeData) => memeData.id);
+      allMemeIds.sort(() => Math.random() - 0.5);
+      state.currentMemeIds = allMemeIds.slice(0, 12);
     },
   },
   extraReducers: (builder) => {
       builder
-      /*
-      .addCase(queryStake.pending, (state, action) => {
-      })
-      */
       .addCase(queryStake.fulfilled, (state, action) => {
           for (const r of action.payload) {
               state.memeStakeMap[Number(r.object_index)] = r.data[0];
           }
       })
-      /*
-      .addCase(queryStake.rejected, (state, action) => {
-          state.lastError = {
-              errorInfo: `query config rejected: ${action.payload}`,
-              payload: action.payload,
-          }
-      })
-      */
-
   }
-
 });
 
 export const selectAllMemes = (state: RootState) =>
-  state.memeDatas.seasonData.memes.filter((data) => state.memeDatas.currentMemeIds.includes(data.id))
-  .concat(state.memeDatas.seasonData.memes.filter((data) => !state.memeDatas.currentMemeIds.includes(data.id)))
-  .map((data) => {
+  state.memeDatas.seasonData.memes.filter((data: MemeData) => state.memeDatas.currentMemeIds.includes(data.id))
+  .concat(state.memeDatas.seasonData.memes.filter((data: MemeData) => !state.memeDatas.currentMemeIds.includes(data.id)))
+  .map((data: MemeData) => {
     return {
       data: data,
       model: state.memeDatas.memeModelMap
@@ -115,7 +94,7 @@ export const selectAllMemes = (state: RootState) =>
     } as MemeProp;
   });
 export const selectCurrentMemes = (state: RootState) =>
-  state.memeDatas.currentMemeIds.map((id) => {
+  state.memeDatas.currentMemeIds.map((id: number) => {
     return {
       data: state.memeDatas.memeDataMap[id] ?? emptyMemeData,
       model: state.memeDatas.memeModelMap[id] ?? emptyMemeModel,
